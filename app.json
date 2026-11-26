@@ -33,7 +33,22 @@
           "imageWidth": 76
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Way-Warden shares your location with your emergency contacts when you press SOS, and checks for incidents reported near you.",
+          "locationAlwaysAndWhenInUsePermission": "With \"Always\", Way-Warden keeps your live SOS link updating and warns you about incidents nearby even when the app is closed.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#D92D20"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

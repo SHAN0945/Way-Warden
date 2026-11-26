@@ -73,3 +73,6 @@ export const Spacing = {
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
+
+/** Web only: the tab bar floats over the top of each screen (see app-tabs.web.tsx). */
+export const WebTopInset = Platform.select({ web: 80, default: 0 });

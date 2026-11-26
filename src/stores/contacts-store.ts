@@ -5,9 +5,10 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { MAX_CONTACTS } from '@/constants/limits';
 import { appStorage } from '@/lib/storage';
 
-export const MAX_CONTACTS = 5;
+export { MAX_CONTACTS };
 
 export type EmergencyContact = {
   id: string;
@@ -80,7 +81,11 @@ export const useContactsStore = create<ContactsState>()(
       name: 'ww-emergency-contacts', // SecureStore keys allow only [A-Za-z0-9._-]
       storage: createJSONStorage(() => appStorage),
       partialize: (s) => ({ contacts: s.contacts }),
-      onRehydrateStorage: () => () => useContactsStore.setState({ hydrated: true }),
+      // Deferred: with sync storage (web) this runs inside create(), before
+      // useContactsStore exists. Runs on load errors too (corrupt data → empty list).
+      onRehydrateStorage: () => () => {
+        Promise.resolve().then(() => useContactsStore.setState({ hydrated: true }));
+      },
     },
   ),
 );

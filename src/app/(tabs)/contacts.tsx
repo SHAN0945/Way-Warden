@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ContactForm } from '@/components/contact-form';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset, MaxContentWidth, Spacing, WebTopInset } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatPhone } from '@/lib/phone';
 import { MAX_CONTACTS, useContactsStore, type EmergencyContact } from '@/stores/contacts-store';
@@ -147,6 +147,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: {
     padding: Spacing.three,
+    paddingTop: Spacing.three + WebTopInset,
     paddingBottom: BottomTabInset + Spacing.six,
     gap: Spacing.three,
     width: '100%',

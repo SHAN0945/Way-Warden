@@ -3,6 +3,7 @@
  * browser. Polls the public view; shows location only while the SOS is active.
  */
 import { useLocalSearchParams } from 'expo-router';
+import type { Metadata } from 'expo-router/server';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,6 +17,18 @@ import { EMERGENCY_NUMBER, formatAgo, formatSosTime, mapsLink } from '@/lib/sos'
 import type { PublicView } from '@/server/sos-service';
 
 export const POLL_MS = 15_000;
+
+/**
+ * The URL is the only secret guarding someone's location: keep it out of search
+ * engines, and don't leak it as a Referer when "Open in Maps" is tapped.
+ */
+export function generateMetadata(): Metadata {
+  return {
+    title: 'Way-Warden · Live location',
+    robots: { index: false, follow: false, noarchive: true },
+    referrer: 'no-referrer',
+  };
+}
 
 type State =
   | { kind: 'loading' }

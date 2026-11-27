@@ -8,7 +8,7 @@ import {
   type IncidentDeps,
 } from '@/server/incident-service';
 import { MemoryRateLimiter } from '@/server/rate-limit';
-import { parseIncidentReport, parseNearbyQuery } from '@/server/validate';
+import { parseIncidentReport, parseNearbyRequest } from '@/server/validate';
 
 const HOUR = 3_600_000;
 const HERE = { latitude: 28.61294, longitude: 77.22946, accuracy: 10 };
@@ -157,15 +157,18 @@ describe('incident validation', () => {
     expect(parseIncidentReport({ category: 'theft' }).ok).toBe(false);
   });
 
-  it('parseNearbyQuery', () => {
-    expect(parseNearbyQuery(new URLSearchParams('lat=28.6&lng=77.2'))).toEqual({
+  it('parseNearbyRequest', () => {
+    const at = (latitude: unknown, longitude: unknown, extra = {}) => ({ location: { latitude, longitude }, ...extra });
+    expect(parseNearbyRequest(at(28.6, 77.2))).toEqual({
       ok: true,
       value: { center: { latitude: 28.6, longitude: 77.2, accuracy: null }, radiusM: 2000 },
     });
-    expect(parseNearbyQuery(new URLSearchParams('lat=28.6&lng=77.2&radius=500')).ok).toBe(true);
-    expect(parseNearbyQuery(new URLSearchParams('lat=28.6&lng=77.2&radius=50000')).ok).toBe(false);
-    expect(parseNearbyQuery(new URLSearchParams('lat=&lng=77.2')).ok).toBe(false);
-    expect(parseNearbyQuery(new URLSearchParams('lat=91&lng=0')).ok).toBe(false);
-    expect(parseNearbyQuery(new URLSearchParams('lat=abc&lng=0')).ok).toBe(false);
+    expect(parseNearbyRequest(at(28.6, 77.2, { radius: 500 })).ok).toBe(true);
+    expect(parseNearbyRequest(at(28.6, 77.2, { radius: 50000 })).ok).toBe(false);
+    expect(parseNearbyRequest(at(28.6, 77.2, { radius: '500' })).ok).toBe(false);
+    expect(parseNearbyRequest(at(null, 77.2)).ok).toBe(false);
+    expect(parseNearbyRequest(at(91, 0)).ok).toBe(false);
+    expect(parseNearbyRequest(at('abc', 0)).ok).toBe(false);
+    expect(parseNearbyRequest('x').ok).toBe(false);
   });
 });

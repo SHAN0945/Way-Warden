@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,8 +28,8 @@ export default function ContactsScreen() {
         <ScrollView contentContainerStyle={styles.content}>
           <ThemedText type="subtitle">Emergency contacts</ThemedText>
           <ThemedText themeColor="textSecondary">
-            These people get your live location and battery level when you press SOS or your
-            route passes an area with reported incidents. Save up to {MAX_CONTACTS}.
+            These people are texted your location, battery level and a live link when you press
+            SOS. Save up to {MAX_CONTACTS}.
           </ThemedText>
 
           {!hydrated ? (
@@ -127,6 +128,11 @@ export default function ContactsScreen() {
               </Pressable>
             </>
           )}
+          <Link href="/privacy" style={styles.privacyLink}>
+            <ThemedText type="small" themeColor="textSecondary" style={styles.underline}>
+              How Way-Warden uses your data
+            </ThemedText>
+          </Link>
         </ScrollView>
       </SafeAreaView>
     </ThemedView>
@@ -144,6 +150,8 @@ function RowButton({ label, onPress, color }: { label: string; onPress: () => vo
 }
 
 const styles = StyleSheet.create({
+  privacyLink: { alignSelf: 'center', marginTop: Spacing.four },
+  underline: { textDecorationLine: 'underline' },
   fill: { flex: 1 },
   content: {
     padding: Spacing.three,

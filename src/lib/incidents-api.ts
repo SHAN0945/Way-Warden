@@ -1,10 +1,16 @@
 /** Client for /api/incidents. Fails soft like sos-api. */
-import type { Incident, IncidentCategory, Point } from '@/lib/incidents';
+import { roundCoord, type Incident, type IncidentCategory, type Point } from '@/lib/incidents';
 import { apiCall } from '@/lib/sos-api';
 
+/**
+ * Your location is rounded to ~110 m before it's sent: plenty for a 2 km
+ * search, and less precise than where you actually are.
+ */
 export async function fetchNearby(here: Point): Promise<Incident[] | null> {
-  const q = `lat=${here.latitude.toFixed(5)}&lng=${here.longitude.toFixed(5)}`;
-  const res = await apiCall(`/api/incidents?${q}`);
+  const res = await apiCall('/api/incidents/nearby', {
+    method: 'POST',
+    body: JSON.stringify({ location: { latitude: roundCoord(here.latitude), longitude: roundCoord(here.longitude) } }),
+  });
   if (!res?.ok) return null;
   try {
     const data = await res.json();

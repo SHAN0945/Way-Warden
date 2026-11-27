@@ -124,12 +124,17 @@ export function parseIncidentReport(
 }
 
 /** ?lat=&lng=&radius= (radius optional, metres, capped). */
-export function parseNearbyQuery(params: URLSearchParams): Parsed<{ center: GeoPoint; radiusM: number }> {
-  const num = (k: string) => (params.get(k) == null || params.get(k) === '' ? NaN : Number(params.get(k)));
-  const loc = parseLocation({ latitude: num('lat'), longitude: num('lng') });
+/**
+ * Body of POST /api/incidents/nearby: {location: {latitude, longitude}, radius?}.
+ * A POST body rather than a query string so coordinates don't end up in URL
+ * access logs.
+ */
+export function parseNearbyRequest(body: unknown): Parsed<{ center: GeoPoint; radiusM: number }> {
+  if (!isObj(body)) return { ok: false, error: 'body must be an object' };
+  const loc = parseLocation(body.location);
   if (!loc.ok) return loc;
-  const r = params.get('radius');
-  const radiusM = r == null ? NEARBY_RADIUS_M : Number(r);
+  const r = body.radius;
+  const radiusM = r == null ? NEARBY_RADIUS_M : typeof r === 'number' ? r : NaN;
   if (!Number.isFinite(radiusM) || radiusM <= 0 || radiusM > MAX_NEARBY_RADIUS_M) {
     return { ok: false, error: `radius must be between 1 and ${MAX_NEARBY_RADIUS_M}` };
   }
